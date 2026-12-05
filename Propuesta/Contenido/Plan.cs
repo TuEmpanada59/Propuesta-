@@ -21,13 +21,13 @@ public static class Plan
 
     // ───────── Fecha y lugar ─────────
     /// <summary>Inicio del plan, hora de Colombia (UTC-5).</summary>
-    public static readonly DateTimeOffset Inicio = new(2026, 12, 7, 18, 0, 0, TimeSpan.FromHours(-5));
+    public static readonly DateTimeOffset Inicio = new(2026, 12, 7, 12, 30, 0, TimeSpan.FromHours(-5));
 
     /// <summary>Cuánto dura el plan (para el evento del calendario).</summary>
-    public static readonly TimeSpan Duracion = TimeSpan.FromHours(5);
+    public static readonly TimeSpan Duracion = TimeSpan.FromHours(8);
 
     /// <summary>Lugar que aparece en el calendario. Puede ser "Sorpresa".</summary>
-    public const string Lugar = "Sorpresa 🤫";
+    public const string Lugar = "Parmesano y CC Santafé";
 
     /// <summary>Título del evento en el calendario.</summary>
     public const string TituloEvento = "Nuestro 7 de diciembre 🌹";
@@ -38,30 +38,29 @@ public static class Plan
         "Antes que nada… gracias por abrir esto 🌹",
         "Quería hacer algo diferente para ti, algo que no se quedara en un simple mensaje.",
         "Así que pensé en lo que más te gusta: el rojo, las rosas rojas… y las uvas 🍇",
-        "Con eso armé este pequeño detalle, hecho solo para ti.",
-        "Tengo una propuesta… pero primero déjame decirte algunas cosas.",
+        "Este 7 de diciembre quiero pasarlo contigo, y armé un plan solo para los dos.",
+        "Pero antes, déjame decirte algunas cosas que me encantan de ti…",
     ];
 
     // ───────── 7 rosas, 7 razones ─────────
     public static readonly string[] Razones =
     [
-        "Por tu sonrisa, que tiene la mala costumbre de alegrarme el día.",
-        "Porque hablar contigo se siente fácil, como si te conociera de siempre.",
-        "Por tu forma de ser: auténtica, linda y única.",
-        "Porque contigo hasta lo más simple se vuelve especial.",
-        "Por esa mirada tuya que no se me sale de la cabeza.",
-        "Porque eres dulce, como las uvas que tanto te gustan 🍇",
-        "Y porque, igual que el rojo, eres imposible de ignorar ❤️",
+        "Me encanta cómo sonríes: tu sonrisa le cambia el color a cualquier día.",
+        "Me encanta cómo te brillan los ojos, sobre todo cuando algo te emociona.",
+        "Me encanta tu olor; se me queda pegado aunque ya te hayas ido.",
+        "Me encanta tu compañía: contigo las horas se pasan volando.",
+        "Me encanta tu forma de ser, auténtica y única, que me tiene pensando en ti más de lo que admito.",
+        "Me encanta hablar contigo; se siente fácil, como si te conociera de siempre.",
+        "Y me encanta que seas dulce como las uvas y bonita como una rosa roja 🌹",
     ];
 
     // ───────── El plan (cada uva revela un momento) ─────────
-    // ✏️ Pendiente: reemplazar con el plan real.
-    public static readonly Momento[] Momentos =
+        public static readonly Momento[] Momentos =
     [
-        new("6:00 p. m.", "🌹", "Paso por ti", "Tú solo ponte linda (aunque eso ya lo tienes resuelto)."),
-        new("6:30 p. m.", "✨", "Primera parada", "Un lugar que elegí pensando en ti. Por ahora es secreto 🤫"),
-        new("8:00 p. m.", "🍽️", "Comida rica", "Porque un buen plan siempre incluye algo delicioso."),
-        new("9:30 p. m.", "🕯️", "Final especial", "Una sorpresa para cerrar la noche como te mereces."),
+        new("Al salir", "💼", "Nos escapamos del trabajo", "Apenas terminemos, salimos juntos. Ya con eso el día empieza bonito."),
+        new("Almuerzo", "🍝", "Almuerzo en Parmesano", "Comida rica y, lo mejor, tu compañía al frente de mí."),
+        new("Después", "🎳", "Bolos o brinquitos", "En el CC Santafé: bolos (prometo dejarte ganar… o tal vez no 😏) o a saltar en los brinquitos. Tú escoges."),
+        new("Al final", "🕯️", "Tú decides", "Si quieres, vamos a prender velitas juntos ✨, o cada uno para su casa con una sonrisa. Lo que tú decidas está perfecto."),
     ];
 
     /// <summary>Un detalle extra que se muestra en la invitación.</summary>
