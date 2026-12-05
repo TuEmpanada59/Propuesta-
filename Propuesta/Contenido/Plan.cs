@@ -81,7 +81,7 @@ public static class Plan
 
     // ───────── Final ─────────
     public const string TituloSi = "¡Dijiste que sí!";
-    public const string MensajeSi = "Me acabas de alegrar el año. Prometo que va a ser un día bonito, de esos que dan ganas de repetir.";
+    public const string MensajeSi = "Ya sabes cómo es salir conmigo… y aun así dijiste que sí 😌 Prometo que este 7 le sube el nivel a todas las anteriores.";
     public const string MensajeWhatsApp = "¡Sí acepto! 🌹🍇 Nos vemos el 7 de diciembre.";
 
     // ───────── Ayudas (no hace falta tocarlas) ─────────
