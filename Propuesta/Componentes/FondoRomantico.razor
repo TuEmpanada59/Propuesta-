@@ -1,0 +1,46 @@
+@* Fondo vino con luces cálidas (como velitas) y pétalos de rosa cayendo. *@
+<div class="fondo" aria-hidden="true">
+    <div class="luces">
+        @foreach (var luz in luces)
+        {
+            <span class="luz" style="@luz"></span>
+        }
+    </div>
+    <div class="petalos">
+        @foreach (var p in petalos)
+        {
+            <span class="petalo" style="@p.Estilo">
+                <span>
+                    <svg viewBox="0 0 30 30"><use href="#@p.Forma" /></svg>
+                </span>
+            </span>
+        }
+    </div>
+</div>
+
+@code {
+    private sealed record Petalo(string Estilo, string Forma);
+
+    private static readonly Petalo[] petalos = CrearPetalos();
+    private static readonly string[] luces = CrearLuces();
+
+    private static Petalo[] CrearPetalos()
+    {
+        var azar = new Random(7);
+        return Enumerable.Range(0, 16).Select(i =>
+        {
+            var duracion = 11 + azar.NextDouble() * 10;
+            var estilo = FormattableString.Invariant(
+                $"--x:{i * 6.25 + azar.NextDouble() * 5:0.#}%;--s:{14 + azar.Next(16)}px;--dur:{duracion:0.#}s;--delay:{-azar.NextDouble() * duracion:0.#}s;--mecer:{2.5 + azar.NextDouble() * 2:0.#}s;--giro:{4 + azar.NextDouble() * 5:0.#}s;--amp:{20 + azar.Next(40)}px;--o:{0.55 + azar.NextDouble() * 0.4:0.##}");
+            return new Petalo(estilo, azar.Next(3) == 0 ? "petalo-oscuro" : "petalo");
+        }).ToArray();
+    }
+
+    private static string[] CrearLuces()
+    {
+        var azar = new Random(12);
+        return Enumerable.Range(0, 14).Select(_ => FormattableString.Invariant(
+            $"--x:{azar.Next(0, 100)}%;--y:{azar.Next(0, 100)}%;--s:{40 + azar.Next(110)}px;--dur:{3 + azar.NextDouble() * 4:0.#}s;--delay:{-azar.NextDouble() * 6:0.#}s"))
+            .ToArray();
+    }
+}

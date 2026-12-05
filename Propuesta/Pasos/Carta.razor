@@ -1,0 +1,96 @@
+@using System.Globalization
+@implements IDisposable
+
+@* Paso 2: una carta que se escribe sola, mensaje por mensaje. *@
+<div class="contenido carta-escena">
+    <p class="eyebrow">Una carta para ti</p>
+
+    <button type="button" class="carta" @onclick="Avanzar" aria-label="Siguiente mensaje">
+        <svg class="carta-rosa" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#rosetta" /></svg>
+        <svg class="carta-uvas" viewBox="0 -10 100 110" aria-hidden="true"><use href="#racimo" /></svg>
+        <span class="carta-texto" aria-live="polite">
+            <span>@visible<span class="cursor @(escribiendo ? "" : "quieto")"></span></span>
+        </span>
+        <span class="carta-pie">
+            @for (var i = 0; i < Plan.Mensajes.Length; i++)
+            {
+                <i class="@(i < indice ? "hecho" : i == indice ? "actual" : "")"></i>
+            }
+        </span>
+    </button>
+
+    <button type="button" class="boton @(EsUltimo && !escribiendo ? "brillante" : "")" @onclick="Avanzar">
+        @(escribiendo ? "Saltar" : EsUltimo ? "Continuar 🌹" : "Siguiente")
+    </button>
+</div>
+
+@code {
+    [Parameter] public EventCallback AlTerminar { get; set; }
+
+    private int indice;
+    private string visible = "";
+    private bool escribiendo;
+    private CancellationTokenSource? cancelar;
+
+    private bool EsUltimo => indice == Plan.Mensajes.Length - 1;
+
+    protected override void OnAfterRender(bool primeraVez)
+    {
+        if (primeraVez) _ = Escribir();
+    }
+
+    private async Task Escribir()
+    {
+        cancelar?.Cancel();
+        cancelar = new CancellationTokenSource();
+        var token = cancelar.Token;
+        var texto = Plan.Mensajes[indice];
+
+        // Letra por letra, respetando emojis (no partirlos a la mitad).
+        var letras = new List<string>();
+        var e = StringInfo.GetTextElementEnumerator(texto);
+        while (e.MoveNext()) letras.Add(e.GetTextElement());
+
+        escribiendo = true;
+        visible = "";
+        StateHasChanged();
+        try
+        {
+            await Task.Delay(350, token);
+            foreach (var letra in letras)
+            {
+                visible += letra;
+                StateHasChanged();
+                await Task.Delay(letra is "." or "," or "…" or ":" ? 260 : 34, token);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+        escribiendo = false;
+        StateHasChanged();
+    }
+
+    private async Task Avanzar()
+    {
+        if (escribiendo)
+        {
+            cancelar?.Cancel();
+            visible = Plan.Mensajes[indice];
+            escribiendo = false;
+            return;
+        }
+
+        if (EsUltimo)
+        {
+            await AlTerminar.InvokeAsync();
+            return;
+        }
+
+        indice++;
+        _ = Escribir();
+    }
+
+    public void Dispose() => cancelar?.Cancel();
+}

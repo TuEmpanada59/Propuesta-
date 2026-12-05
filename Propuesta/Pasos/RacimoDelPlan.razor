@@ -1,0 +1,102 @@
+@* Paso 4: un racimo de uvas; cada uva revela una parte del plan. *@
+<div class="contenido uvas-escena">
+    <p class="eyebrow">@Plan.FechaLarga</p>
+
+    @if (!completo)
+    {
+        <h2 class="titulo-script">El plan</h2>
+        <p class="subtitulo">
+            @(revelados == 0 ? "Cada uva guarda una parte de lo que preparé. Tócalas 🍇" : revelados < Total ? $"{revelados} de {Total}… sigue" : "¡Lo descubriste todo!")
+        </p>
+
+        <div class="racimo">
+            <svg class="racimo-rama" viewBox="0 0 100 115" aria-hidden="true">
+                <path d="M50 0 C 53 6, 49 12, 50 19" stroke="#6b4226" stroke-width="3.2" fill="none" stroke-linecap="round" />
+                <path d="M48 9 C 36 2, 27 12, 32 19 C 36 24, 42 19, 38 14" stroke="#52b788" stroke-width="1.5" fill="none" stroke-linecap="round" />
+                <use href="#hoja-vid" transform="translate(54 -4) rotate(30) scale(.4)" />
+            </svg>
+            @for (var i = 0; i < Uvas.Length; i++)
+            {
+                var n = i;
+                var (x, y) = Uvas[n];
+                var orden = Array.IndexOf(recogidas, n);
+                var estilo = FormattableString.Invariant($"left:{x}%;top:{y}%;--i:{n}");
+                <button type="button" class="uva @(orden >= 0 ? "recogida" : "")" style="@estilo"
+                        disabled="@(orden < 0 && revelados >= Total)"
+                        aria-label="@(orden >= 0 ? $"Uva {orden + 1}: {Plan.Momentos[orden].Titulo}" : "Uva sin abrir")"
+                        @onclick="() => Recoger(n)">
+                    @if (orden >= 0)
+                    {
+                        <span>@(orden + 1)</span>
+                    }
+                </button>
+            }
+        </div>
+
+        <div class="momento-actual" @key="revelados">
+            @if (revelados > 0)
+            {
+                var m = Plan.Momentos[revelados - 1];
+                <span class="momento-icono">@m.Icono</span>
+                <div>
+                    <span class="momento-hora">@m.Hora</span>
+                    <h3>@m.Titulo</h3>
+                    <p>@m.Descripcion</p>
+                </div>
+            }
+            else
+            {
+                <p class="tenue">Toca una uva para empezar ✨</p>
+            }
+        </div>
+
+        @if (revelados == Total)
+        {
+            <button type="button" class="boton uva-boton brillante" @onclick="() => completo = true">Ver el plan completo ✨</button>
+        }
+    }
+    else
+    {
+        <h2 class="titulo-script">Nuestro día</h2>
+        <ol class="linea-tiempo">
+            @for (var i = 0; i < Total; i++)
+            {
+                var m = Plan.Momentos[i];
+                <li style="--i:@i">
+                    <span class="momento-icono">@m.Icono</span>
+                    <div>
+                        <span class="momento-hora">@m.Hora</span>
+                        <h3>@m.Titulo</h3>
+                        <p>@m.Descripcion</p>
+                    </div>
+                </li>
+            }
+        </ol>
+        <button type="button" class="boton brillante" @onclick="AlTerminar">Tengo una pregunta… 💌</button>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback AlTerminar { get; set; }
+
+    /// <summary>Centro de cada uva, en % del racimo (ancho 100, alto 115).</summary>
+    private static readonly (int X, int Y)[] Uvas =
+    [
+        (17, 27), (39, 26), (61, 26), (83, 28),
+        (28, 42), (50, 41), (72, 43),
+        (39, 57), (61, 57),
+        (50, 72),
+    ];
+
+    private static int Total => Math.Min(Plan.Momentos.Length, Uvas.Length);
+
+    private readonly int[] recogidas = Enumerable.Repeat(-1, Uvas.Length).ToArray();
+    private int revelados;
+    private bool completo;
+
+    private void Recoger(int uva)
+    {
+        if (revelados >= Total || recogidas.Contains(uva)) return;
+        recogidas[revelados++] = uva;
+    }
+}

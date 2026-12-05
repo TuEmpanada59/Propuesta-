@@ -1,0 +1,52 @@
+@* La invitación final, como un boleto. *@
+<article class="ticket">
+    <svg class="ticket-rosa" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#rosetta" /></svg>
+    <svg class="ticket-uvas" viewBox="0 -10 100 110" aria-hidden="true"><use href="#racimo" /></svg>
+
+    <header class="ticket-cabeza">
+        <span class="ticket-etiqueta">Invitación especial</span>
+        <div class="ticket-fecha">
+            <span class="ticket-dia">@Plan.Inicio.Day</span>
+            <span class="ticket-mes">
+                <strong>@Plan.Mes</strong>
+                <span>@Plan.DiaSemana · @Plan.Hora</span>
+            </span>
+        </div>
+    </header>
+
+    <div class="ticket-corte" aria-hidden="true"></div>
+
+    <CuentaRegresiva />
+
+    <div class="ticket-corte" aria-hidden="true"></div>
+
+    <ol class="ticket-plan">
+        @foreach (var m in Plan.Momentos)
+        {
+            <li>
+                <span class="ticket-icono">@m.Icono</span>
+                <span class="ticket-hora">@m.Hora</span>
+                <span class="ticket-que">@m.Titulo</span>
+            </li>
+        }
+    </ol>
+
+    @if (!string.IsNullOrWhiteSpace(Plan.Nota))
+    {
+        <p class="ticket-nota">@Plan.Nota</p>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Plan.NombreElla) || !string.IsNullOrWhiteSpace(Plan.NombreEl))
+    {
+        <footer class="ticket-firma">
+            @if (!string.IsNullOrWhiteSpace(Plan.NombreElla))
+            {
+                <span>Para: <strong>@Plan.NombreElla</strong></span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Plan.NombreEl))
+            {
+                <span>De: <strong>@Plan.NombreEl</strong></span>
+            }
+        </footer>
+    }
+</article>

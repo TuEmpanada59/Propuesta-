@@ -1,0 +1,9 @@
+<div class="caja">
+    <span class="caja-numero">@Numero.ToString("00")</span>
+    <span class="caja-texto">@Texto</span>
+</div>
+
+@code {
+    [Parameter] public int Numero { get; set; }
+    [Parameter] public string Texto { get; set; } = "";
+}

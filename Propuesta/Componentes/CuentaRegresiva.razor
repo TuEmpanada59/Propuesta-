@@ -1,0 +1,50 @@
+@implements IDisposable
+
+<div class="cuenta" role="timer" aria-live="off">
+    @if (ahora < Plan.Inicio)
+    {
+        var falta = Plan.Inicio - ahora;
+        <span class="cuenta-titulo">Faltan</span>
+        <div class="cuenta-cajas">
+            <Caja Numero="falta.Days" Texto="@(falta.Days == 1 ? "día" : "días")" />
+            <Caja Numero="falta.Hours" Texto="horas" />
+            <Caja Numero="falta.Minutes" Texto="min" />
+            <Caja Numero="falta.Seconds" Texto="seg" />
+        </div>
+    }
+    else if (ahora < Plan.Fin)
+    {
+        <span class="cuenta-ya">¡Hoy es el día! 🌹</span>
+    }
+    else
+    {
+        <span class="cuenta-ya">Gracias por ese día ❤️</span>
+    }
+</div>
+
+@code {
+    private DateTimeOffset ahora = DateTimeOffset.Now;
+    private readonly CancellationTokenSource cancelar = new();
+
+    protected override void OnInitialized() => _ = Latir();
+
+    private async Task Latir()
+    {
+        using var reloj = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await reloj.WaitForNextTickAsync(cancelar.Token))
+            {
+                ahora = DateTimeOffset.Now;
+                StateHasChanged();
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    public void Dispose()
+    {
+        cancelar.Cancel();
+        cancelar.Dispose();
+    }
+}

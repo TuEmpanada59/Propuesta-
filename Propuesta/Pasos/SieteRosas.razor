@@ -1,0 +1,42 @@
+@* Paso 3: 7 botones de rosa; cada uno florece y revela una razón. *@
+<div class="contenido rosas-escena">
+    <p class="eyebrow">7 de diciembre · 7 rosas</p>
+    <h2 class="titulo-script">Siete razones</h2>
+    <p class="subtitulo">
+        @(Abiertas == 0 ? "Toca cada rosa para que florezca 🌹" : Abiertas < 7 ? $"{Abiertas} de 7… sigue tocando" : "Un ramo completo, como tú 🌹")
+    </p>
+
+    <Ramo Abiertas="abiertas" AlTocar="Abrir" Clase="ramo-interactivo" />
+
+    <div class="razon" @key="ultima">
+        @if (ultima >= 0)
+        {
+            <span class="razon-numero">@(ultima + 1)</span>
+            <p>@Plan.Razones[ultima]</p>
+        }
+        else
+        {
+            <p class="tenue">Cada rosa guarda una razón por la que me gustas.</p>
+        }
+    </div>
+
+    @if (Abiertas == 7)
+    {
+        <button type="button" class="boton brillante" @onclick="AlTerminar">Hay algo más… 🍇</button>
+    }
+</div>
+
+@code {
+    [Parameter] public EventCallback AlTerminar { get; set; }
+
+    private readonly bool[] abiertas = new bool[7];
+    private int ultima = -1;
+
+    private int Abiertas => abiertas.Count(a => a);
+
+    private void Abrir(int i)
+    {
+        abiertas[i] = true;
+        ultima = i;
+    }
+}

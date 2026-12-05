@@ -1,0 +1,75 @@
+@* Paso 6: ¡dijo que sí! Confeti, la invitación y cómo guardarla. *@
+<Confeti @key="explosion" />
+
+<div class="contenido celebracion-escena">
+    <button type="button" class="corazon-grande" @onclick="() => explosion++" aria-label="Más confeti">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><use href="#corazon" /></svg>
+    </button>
+    <h1 class="titulo-script grande">@Plan.TituloSi</h1>
+    <p class="subtitulo">@Plan.MensajeSi</p>
+
+    <Invitacion />
+
+    <div class="acciones">
+        <a class="boton" href="@GoogleCalendar" target="_blank" rel="noopener">📅 Guardar en mi calendario</a>
+        @if (!string.IsNullOrWhiteSpace(Plan.WhatsAppNumero))
+        {
+            <a class="boton boton-whatsapp" href="@WhatsApp" target="_blank" rel="noopener">💬 Avisarle que sí</a>
+        }
+        <a class="enlace" href="@Ics" download="nuestro-7-de-diciembre.ics">¿Usas iPhone u Outlook? Descarga el evento</a>
+        <button type="button" class="enlace" @onclick="AlReiniciar">Ver todo otra vez ↺</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback AlReiniciar { get; set; }
+
+    private int explosion;
+
+    private static string Utc(DateTimeOffset fecha) => fecha.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'");
+
+    private static string Descripcion =>
+        string.Join("\n", Plan.Momentos.Select(m => $"{m.Hora} {m.Icono} {m.Titulo}")) +
+        (string.IsNullOrWhiteSpace(Plan.Nota) ? "" : $"\n\n{Plan.Nota}");
+
+    private static string GoogleCalendar =>
+        "https://calendar.google.com/calendar/render?action=TEMPLATE" +
+        $"&text={Uri.EscapeDataString(Plan.TituloEvento)}" +
+        $"&dates={Utc(Plan.Inicio)}/{Utc(Plan.Fin)}" +
+        $"&details={Uri.EscapeDataString(Descripcion)}" +
+        $"&location={Uri.EscapeDataString(Plan.Lugar)}";
+
+    private static string WhatsApp =>
+        $"https://wa.me/{Plan.WhatsAppNumero.Trim().TrimStart('+').Replace(" ", "")}?text={Uri.EscapeDataString(Plan.MensajeWhatsApp)}";
+
+    private static string Ics
+    {
+        get
+        {
+            static string Escapar(string s) => s.Replace("\\", "\\\\").Replace(";", "\\;").Replace(",", "\\,").Replace("\n", "\\n");
+            var lineas = new[]
+            {
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//Propuesta//7 de diciembre//ES",
+                "CALSCALE:GREGORIAN",
+                "BEGIN:VEVENT",
+                $"UID:propuesta-{Plan.Inicio.ToUnixTimeSeconds()}@rosas-y-uvas",
+                $"DTSTAMP:{Utc(DateTimeOffset.UtcNow)}",
+                $"DTSTART:{Utc(Plan.Inicio)}",
+                $"DTEND:{Utc(Plan.Fin)}",
+                $"SUMMARY:{Escapar(Plan.TituloEvento)}",
+                $"DESCRIPTION:{Escapar(Descripcion)}",
+                $"LOCATION:{Escapar(Plan.Lugar)}",
+                "BEGIN:VALARM",
+                "TRIGGER:-PT2H",
+                "ACTION:DISPLAY",
+                "DESCRIPTION:Hoy es el día 🌹",
+                "END:VALARM",
+                "END:VEVENT",
+                "END:VCALENDAR",
+            };
+            return "data:text/calendar;charset=utf-8," + Uri.EscapeDataString(string.Join("\r\n", lineas));
+        }
+    }
+}

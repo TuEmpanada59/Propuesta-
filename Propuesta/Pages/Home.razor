@@ -1,0 +1,49 @@
+@page "/"
+
+<PageTitle>@Plan.ParaQuien 🌹</PageTitle>
+
+<FondoRomantico />
+
+@if (paso != Paso.Sobre)
+{
+    <nav class="progreso" aria-label="Avance">
+        @foreach (var p in Enum.GetValues<Paso>().Skip(1))
+        {
+            <span class="progreso-punto @(p < paso ? "hecho" : p == paso ? "actual" : "")"></span>
+        }
+    </nav>
+}
+
+<main class="escenario">
+    <section class="paso @(paso != Paso.Sobre ? "con-progreso" : "")" @key="paso">
+        @switch (paso)
+        {
+            case Paso.Sobre:
+                <SobreCarta AlAbrir="() => Ir(Paso.Carta)" />
+                break;
+            case Paso.Carta:
+                <Carta AlTerminar="() => Ir(Paso.Rosas)" />
+                break;
+            case Paso.Rosas:
+                <SieteRosas AlTerminar="() => Ir(Paso.Uvas)" />
+                break;
+            case Paso.Uvas:
+                <RacimoDelPlan AlTerminar="() => Ir(Paso.Pregunta)" />
+                break;
+            case Paso.Pregunta:
+                <LaPregunta AlAceptar="() => Ir(Paso.Si)" />
+                break;
+            case Paso.Si:
+                <Celebracion AlReiniciar="() => Ir(Paso.Sobre)" />
+                break;
+        }
+    </section>
+</main>
+
+@code {
+    private enum Paso { Sobre, Carta, Rosas, Uvas, Pregunta, Si }
+
+    private Paso paso = Paso.Sobre;
+
+    private void Ir(Paso siguiente) => paso = siguiente;
+}

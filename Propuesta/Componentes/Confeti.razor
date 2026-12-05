@@ -1,0 +1,38 @@
+@* Explosión de pétalos, corazones y uvas. *@
+<div class="confeti" aria-hidden="true">
+    @foreach (var p in piezas)
+    {
+        <span class="pieza" style="@p.Estilo">
+            <span>
+                @if (p.Tipo == "uva")
+                {
+                    <i class="mini-uva"></i>
+                }
+                else
+                {
+                    <svg viewBox="0 0 30 30"><use href="#@p.Tipo" /></svg>
+                }
+            </span>
+        </span>
+    }
+</div>
+
+@code {
+    private sealed record Pieza(string Estilo, string Tipo);
+
+    private Pieza[] piezas = [];
+
+    protected override void OnInitialized()
+    {
+        var azar = Random.Shared;
+        string[] tipos = ["petalo", "petalo", "petalo-oscuro", "corazon", "corazon", "uva"];
+        piezas = Enumerable.Range(0, 64).Select(_ =>
+        {
+            var angulo = azar.NextDouble() * Math.PI * 2;
+            var distancia = 90 + azar.NextDouble() * 260;
+            var estilo = FormattableString.Invariant(
+                $"--tx:{Math.Cos(angulo) * distancia:0}px;--ty:{Math.Sin(angulo) * distancia * 0.8 - 80:0}px;--rot:{azar.Next(-200, 200)}deg;--rot2:{azar.Next(-360, 360)}deg;--s:{14 + azar.Next(18)}px;--delay:{azar.NextDouble() * 0.25:0.00}s;--caida:{2.2 + azar.NextDouble() * 1.8:0.0}s");
+            return new Pieza(estilo, tipos[azar.Next(tipos.Length)]);
+        }).ToArray();
+    }
+}

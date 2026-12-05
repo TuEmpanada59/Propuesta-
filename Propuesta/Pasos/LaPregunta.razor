@@ -1,0 +1,68 @@
+@* Paso 5: la pregunta. El "No" es tímido y se escapa. *@
+<div class="contenido pregunta-escena">
+    <Ramo Clase="ramo-pequeno" />
+
+    <p class="eyebrow">Entonces…</p>
+    <h1 class="titulo-pregunta">
+        @Plan.PreguntaAntes <span class="resaltado">@Plan.PreguntaResaltado</span>@Plan.PreguntaDespues
+    </h1>
+    <p class="subtitulo" @key="intentos">
+        @(intentos == 0 ? "Prometo que va a valer la pena 🌹" : Plan.RespuestasAlNo[Math.Min(intentos, Plan.RespuestasAlNo.Length) - 1])
+    </p>
+
+    <div class="botones-respuesta">
+        <button type="button" class="boton boton-si" style="@EstiloSi" @onclick="AlAceptar">¡Sí, acepto! ❤️</button>
+        <button type="button" class="boton boton-no @(suelto ? "suelto" : "")" style="@EstiloNo"
+                @onpointerenter="Acercarse" @onclick="TocarNo">
+            @(Rendido ? "Bueno… sí 😌" : "No")
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback AlAceptar { get; set; }
+
+    private int intentos;
+    private bool suelto;
+    private double x, y;
+    private DateTime ultimoSalto;
+
+    /// <summary>Después de varios intentos el "No" se rinde y se vuelve un "sí".</summary>
+    private bool Rendido => intentos >= Plan.RespuestasAlNo.Length;
+
+    private string EstiloSi => FormattableString.Invariant($"--crecer:{1 + Math.Min(intentos, 7) * 0.07:0.00}");
+
+    private string EstiloNo => suelto ? FormattableString.Invariant($"left:{x:0}%;top:{y:0}%") : "";
+
+    private void Acercarse(PointerEventArgs e)
+    {
+        // Con mouse se escapa apenas se acerca; en celular se escapa al tocarlo.
+        if (e.PointerType == "mouse") Escapar();
+    }
+
+    private async Task TocarNo()
+    {
+        if (Rendido)
+        {
+            await AlAceptar.InvokeAsync();
+            return;
+        }
+        Escapar();
+    }
+
+    private void Escapar()
+    {
+        if (Rendido || (DateTime.UtcNow - ultimoSalto).TotalMilliseconds < 250) return;
+        ultimoSalto = DateTime.UtcNow;
+        intentos++;
+        if (Rendido)
+        {
+            // Vuelve a su lugar, ya convertido en "sí".
+            suelto = false;
+            return;
+        }
+        suelto = true;
+        x = 8 + Random.Shared.NextDouble() * 62;
+        y = 10 + Random.Shared.NextDouble() * 72;
+    }
+}

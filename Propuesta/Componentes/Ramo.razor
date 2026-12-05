@@ -1,0 +1,76 @@
+@* Ramo de 7 rosas con lazo y un racimo de uvas. Cada rosa puede estar en botón o abierta. *@
+<div class="ramo @Clase">
+    <svg class="ramo-tallos" viewBox="0 0 100 100" aria-hidden="true">
+        <use href="#hoja" transform="translate(30 70) rotate(-58) scale(.42)" />
+        <use href="#hoja" transform="translate(70 70) rotate(58) scale(.42)" />
+        <use href="#hoja" transform="translate(40 52) rotate(-25) scale(.34)" />
+        <use href="#hoja" transform="translate(61 50) rotate(22) scale(.34)" />
+        @foreach (var f in Flores)
+        {
+            <path class="tallo" d="@Tallo(f)" />
+        }
+        <path class="tallo" d="M49 86 L46 99 M50 86 L50 100 M51 86 L54 99" />
+        <use href="#racimo" transform="translate(4 62) rotate(-12) scale(.24)" />
+        <use href="#lazo" transform="translate(50 84) scale(.24)" />
+    </svg>
+
+    @foreach (var f in Flores.OrderBy(f => f.Y))
+    {
+        var abierta = EstaAbierta(f.Indice);
+        var estilo = FormattableString.Invariant($"left:{f.X}%;top:{f.Y}%;width:{f.Tamano}%;--i:{f.Indice}");
+        if (AlTocar.HasDelegate)
+        {
+            <button type="button" class="ramo-flor @(abierta ? "abierta" : "")" style="@estilo"
+                    aria-label="@($"Rosa {f.Indice + 1}{(abierta ? " (abierta)" : "")}")"
+                    @onclick="() => AlTocar.InvokeAsync(f.Indice)">
+                @Cabeza
+            </button>
+        }
+        else
+        {
+            <span class="ramo-flor abierta" style="@estilo">
+                @Cabeza
+            </span>
+        }
+    }
+</div>
+
+@code {
+    /// <summary>Qué rosas están abiertas (null = todas).</summary>
+    [Parameter] public bool[]? Abiertas { get; set; }
+
+    /// <summary>Si se asigna, las rosas se pueden tocar.</summary>
+    [Parameter] public EventCallback<int> AlTocar { get; set; }
+
+    [Parameter] public string? Clase { get; set; }
+
+    private sealed record Flor(int Indice, int X, int Y, int Tamano);
+
+    private static readonly Flor[] Flores =
+    [
+        new(0, 17, 34, 25),
+        new(1, 28, 57, 27),
+        new(2, 39, 19, 25),
+        new(3, 50, 42, 28),
+        new(4, 61, 19, 25),
+        new(5, 72, 57, 27),
+        new(6, 83, 34, 25),
+    ];
+
+    private bool EstaAbierta(int i) => Abiertas is null || Abiertas[i];
+
+    private static string Tallo(Flor f)
+    {
+        var cx = (f.X + 50) / 2.0 + (f.X - 50) * 0.25;
+        var cy = (f.Y + 86) / 2.0;
+        return FormattableString.Invariant($"M50 86 Q {cx:0.#} {cy:0.#} {f.X} {f.Y}");
+    }
+
+    private static RenderFragment Cabeza => @<text>
+        <svg viewBox="-50 -50 100 100" aria-hidden="true">
+            <use class="capullo" href="#capullo" />
+            <use class="flor" href="#rosetta" />
+        </svg>
+        <span class="destello"></span>
+    </text>;
+}
