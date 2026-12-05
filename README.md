@@ -21,21 +21,23 @@ Todo está en un solo archivo: [`Propuesta/Contenido/Plan.cs`](Propuesta/Conteni
 - `Inicio`, `Duracion`, `Lugar` — fecha, hora (Colombia, UTC-5) y lugar del plan.
 - `Mensajes`, `Razones`, `Momentos`, `Nota` — la carta, las 7 razones y el plan.
 
+## Estructura
+
+- `Propuesta/` — la app (Blazor WebAssembly): pasos, ilustraciones SVG generadas en C# y estilos.
+- `Propuesta.Servidor/` — un servidor ASP.NET Core mínimo que entrega la app. Es lo que corre en Azure App Service.
+
 ## Correrla en tu computador
 
 Necesitas el [SDK de .NET 10](https://dotnet.microsoft.com/download).
 
 ```bash
-dotnet run --project Propuesta
+dotnet run --project Propuesta.Servidor
 ```
 
-Y abre la dirección que aparece en la consola (por ejemplo `http://localhost:5262`).
+Y abre la dirección que aparece en la consola (por ejemplo `http://localhost:5180`).
 
 ## Publicarla
 
-Cada push a la rama `QA` (o a `main`) la publica sola en GitHub Pages con
-[`.github/workflows/publicar.yml`](.github/workflows/publicar.yml):
-
-**https://tuempanada59.github.io/Propuesta-/**
-
-(En *Settings → Pages* la fuente debe ser **GitHub Actions**.)
+Cada push a la rama `QA` la publica en Azure App Service con
+[`.github/workflows/qa_dte.yml`](.github/workflows/qa_dte.yml), que publica `Propuesta.Servidor`
+(el servidor incluye la app).

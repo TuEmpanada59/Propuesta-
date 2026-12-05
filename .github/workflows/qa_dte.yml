@@ -23,11 +23,12 @@ jobs:
         with:
           dotnet-version: '10.x'
 
+      # Se publica el servidor ASP.NET Core, que incluye y entrega la app Blazor WebAssembly.
       - name: Build with dotnet
-        run: dotnet build --configuration Release
+        run: dotnet build Propuesta.Servidor/Propuesta.Servidor.csproj --configuration Release
 
       - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+        run: dotnet publish Propuesta.Servidor/Propuesta.Servidor.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4

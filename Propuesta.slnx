@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Propuesta.Servidor/Propuesta.Servidor.csproj" />
   <Project Path="Propuesta/Propuesta.csproj" />
 </Solution>
