@@ -28,14 +28,17 @@
 
     private static string Utc(DateTimeOffset fecha) => fecha.UtcDateTime.ToString("yyyyMMdd'T'HHmmss'Z'");
 
+    // Evento de todo el día (sin hora).
+    private static string Dia(DateTimeOffset fecha) => fecha.ToString("yyyyMMdd");
+
     private static string Descripcion =>
-        string.Join("\n", Plan.Momentos.Select(m => $"{m.Hora} {m.Icono} {m.Titulo}")) +
+        string.Join("\n", Plan.Momentos.Select(m => $"{m.Cuando}: {m.Icono} {m.Titulo}")) +
         (string.IsNullOrWhiteSpace(Plan.Nota) ? "" : $"\n\n{Plan.Nota}");
 
     private static string GoogleCalendar =>
         "https://calendar.google.com/calendar/render?action=TEMPLATE" +
         $"&text={Uri.EscapeDataString(Plan.TituloEvento)}" +
-        $"&dates={Utc(Plan.Inicio)}/{Utc(Plan.Fin)}" +
+        $"&dates={Dia(Plan.Inicio)}/{Dia(Plan.Fin)}" +
         $"&details={Uri.EscapeDataString(Descripcion)}" +
         $"&location={Uri.EscapeDataString(Plan.Lugar)}";
 
@@ -56,13 +59,13 @@
                 "BEGIN:VEVENT",
                 $"UID:propuesta-{Plan.Inicio.ToUnixTimeSeconds()}@rosas-y-uvas",
                 $"DTSTAMP:{Utc(DateTimeOffset.UtcNow)}",
-                $"DTSTART:{Utc(Plan.Inicio)}",
-                $"DTEND:{Utc(Plan.Fin)}",
+                $"DTSTART;VALUE=DATE:{Dia(Plan.Inicio)}",
+                $"DTEND;VALUE=DATE:{Dia(Plan.Fin)}",
                 $"SUMMARY:{Escapar(Plan.TituloEvento)}",
                 $"DESCRIPTION:{Escapar(Descripcion)}",
                 $"LOCATION:{Escapar(Plan.Lugar)}",
                 "BEGIN:VALARM",
-                "TRIGGER:-PT2H",
+                "TRIGGER:PT8H",
                 "ACTION:DISPLAY",
                 "DESCRIPTION:Hoy es el día 🌹",
                 "END:VALARM",

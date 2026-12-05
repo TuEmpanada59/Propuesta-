@@ -20,14 +20,11 @@ public static class Plan
     public const string WhatsAppNumero = "";
 
     // ───────── Fecha y lugar ─────────
-    /// <summary>Inicio del plan, hora de Colombia (UTC-5).</summary>
-    public static readonly DateTimeOffset Inicio = new(2026, 12, 7, 12, 30, 0, TimeSpan.FromHours(-5));
-
-    /// <summary>Cuánto dura el plan (para el evento del calendario).</summary>
-    public static readonly TimeSpan Duracion = TimeSpan.FromHours(8);
+    /// <summary>El día del plan (sin hora), en Colombia (UTC-5). La cuenta regresiva llega hasta este día.</summary>
+    public static readonly DateTimeOffset Inicio = new(2026, 12, 7, 0, 0, 0, TimeSpan.FromHours(-5));
 
     /// <summary>Lugar que aparece en el calendario. Puede ser "Sorpresa".</summary>
-    public const string Lugar = "Parmesano y CC Santafé";
+    public const string Lugar = "Parmesano · CC Mayorca · CC Santafé";
 
     /// <summary>Título del evento en el calendario.</summary>
     public const string TituloEvento = "Nuestro 7 de diciembre 🌹";
@@ -38,7 +35,7 @@ public static class Plan
         "Antes que nada… gracias por abrir esto 🌹",
         "Quería hacer algo diferente para ti, algo que no se quedara en un simple mensaje.",
         "Así que pensé en lo que más te gusta: el rojo, las rosas rojas… y las uvas 🍇",
-        "Este 7 de diciembre quiero pasarlo contigo, y armé un plan solo para los dos.",
+        "Porque te mereces detalles bonitos… y yo quiero ser quien te los dé.",
         "Pero antes, déjame decirte algunas cosas que me encantan de ti…",
     ];
 
@@ -59,7 +56,7 @@ public static class Plan
     [
         new("Al salir", "💼", "Nos escapamos del trabajo", "Apenas terminemos, salimos juntos. Ya con eso el día empieza bonito."),
         new("Almuerzo", "🍝", "Almuerzo en Parmesano", "Comida rica y, lo mejor, tu compañía al frente de mí."),
-        new("Después", "🎳", "Bolos o brinquitos", "En el CC Santafé: bolos (prometo dejarte ganar… o tal vez no 😏) o a saltar en los brinquitos. Tú escoges."),
+        new("Después", "🎳", "Bolos o brinquitos", "Jugar bolos en Mayorca (prometo dejarte ganar… o tal vez no 😏) o saltar en los brinquitos de Santafé. Tú escoges."),
         new("Al final", "🕯️", "Tú decides", "Si quieres, vamos a prender velitas juntos ✨, o cada uno para su casa con una sonrisa. Lo que tú decidas está perfecto."),
     ];
 
@@ -90,7 +87,7 @@ public static class Plan
     // ───────── Ayudas (no hace falta tocarlas) ─────────
     public static string ParaQuien => string.IsNullOrWhiteSpace(NombreElla) ? "Para ti" : $"Para {NombreElla}";
 
-    public static DateTimeOffset Fin => Inicio + Duracion;
+    public static DateTimeOffset Fin => Inicio.AddDays(1);
 
     public static string DiaSemana => Inicio.DayOfWeek switch
     {
@@ -111,15 +108,7 @@ public static class Plan
 
     public static string FechaLarga => $"{DiaSemana}, {Inicio.Day} de {Mes}";
 
-    public static string Hora
-    {
-        get
-        {
-            var h = Inicio.Hour % 12 == 0 ? 12 : Inicio.Hour % 12;
-            var sufijo = Inicio.Hour < 12 ? "a. m." : "p. m.";
-            return $"{h}:{Inicio.Minute:00} {sufijo}";
-        }
-    }
 }
 
-public sealed record Momento(string Hora, string Icono, string Titulo, string Descripcion);
+/// <param name="Cuando">Etiqueta corta del momento (sin hora), ej. "Almuerzo".</param>
+public sealed record Momento(string Cuando, string Icono, string Titulo, string Descripcion);
